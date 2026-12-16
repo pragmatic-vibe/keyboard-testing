@@ -78,7 +78,7 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=Cloudflare token missing::Add CLOUDFLARE_API_TOKEN (and CLOUDFLARE_ACCOUNT_ID) to repository secrets to enable deploys."
+            echo "::warning title=Cloudflare token missing::Add CLOUDFLARE_API_TOKEN to repository secrets (Cloudflare Pages: Edit) to enable deploys."
           fi
 
       - name: Ensure Pages project exists
@@ -87,7 +87,7 @@ jobs:
         continue-on-error: true
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || '29d58b6703739fdf155b6394bf8ff06c' }}
           command: pages project create keymark-keyboard-testing --production-branch=main
 
       - name: Deploy to Cloudflare Pages
@@ -96,6 +96,6 @@ jobs:
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || '29d58b6703739fdf155b6394bf8ff06c' }}
           command: pages deploy out --project-name=keymark-keyboard-testing --branch=main
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}

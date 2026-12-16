@@ -34,7 +34,7 @@ The app is a fully static export (`output: "export"` → `out/`), so it deploys 
 - **Pages project:** `keymark-keyboard-testing` → `https://keymark-keyboard-testing.pages.dev`
 - **Config:** `wrangler.jsonc` (`pages_build_output_dir: "./out"`)
 - **Manual deploy:** `npm run deploy` (requires `wrangler login`, or `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`)
-- **CI deploy:** `.github/workflows/deploy.yml` runs typecheck, lint and build on every push / PR, then deploys `main` to Cloudflare Pages when the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are present.
+- **CI deploy:** `.github/workflows/deploy.yml` runs typecheck, lint and build on every push / PR, then deploys `main` to Cloudflare Pages when the repository secret `CLOUDFLARE_API_TOKEN` (Cloudflare Pages: Edit) is present. The account ID defaults to `29d58b6703739fdf155b6394bf8ff06c` and can be overridden with the `CLOUDFLARE_ACCOUNT_ID` secret.
 
 ## Project layout
 

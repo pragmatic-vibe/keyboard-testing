@@ -22,19 +22,34 @@ Every key is tracked by physical switch position (`event.code`), so the tester w
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build    # production build
+npm run build    # static export -> ./out
 npm run lint
 npm run typecheck
 ```
+
+## Testing your keyboard, step by step
+
+1. **Match the tester to your keyboard.** Use the toolbar to select the form factor you own (100% down to 60%, or the MacBook / Magic Keyboard layout), the physical standard printed on your keycaps (ANSI / ISO / JIS), and the legend style you prefer (Windows, macOS, or blank).
+2. **Press every key once.** Each press lights the on-screen keycap orange while held; once tested, the keycap keeps a mint tint, so you can see at a glance which keys you have covered and which are left. Keys are tracked by physical *position* (`event.code`), so this works whatever language layout your OS is set to.
+3. **Watch the live readings while you press.** The inspector shows the raw `key`/`code` values, the NKRO card counts how many keys register at the same time (hold several down together and try your usual shortcuts), and any key that fires again within 50 ms is flagged as possible chatter in the log.
+4. **Listen (optional).** Turn the switch-sound simulator on and pick a profile (Gentle Linear Yellow by default, Clicky Blue, Tactile Brown, or Linear Red) — every press and release plays a synthesized click/thock.
+5. **Reset and repeat.** Use **Reset All Keys** (or double-tap `Esc`) to clear the tested tint and start a fresh pass.
+
+## FAQ / limitations
+
+- **A key (or shortcut) seems to do nothing.** Some OS/browser shortcuts can never be intercepted by a web page (for example `⌘W`, `⌘Q` or `Ctrl+W`) — the browser acts on them before any page sees them. This is a browser/OS limit, not a keyboard fault.
+- **Why does the MacBook layout show fewer testable keys than physical keys?** `fn` and Touch ID are reserved by the hardware/OS and are excluded from coverage (76 testable of 78 keys).
+- **Does my typing leave this tab/device?** No. Key state, NKRO counts, chatter detection and synthesized sounds all happen locally in the browser.
+- **On my phone the keyboard looks cut off.** By design: on narrow screens the chassis scrolls horizontally inside its own area so the page itself never overflows.
 
 ## Deploy (Cloudflare Pages)
 
 The app is a fully static export (`output: "export"` → `out/`), so it deploys directly to Cloudflare Pages.
 
-- **Pages project:** `keymark-keyboard-testing` → `https://keymark-keyboard-testing.pages.dev`
+- **Pages project:** `keymark-keyboard-testing` → <https://keymark-keyboard-testing.pages.dev>
 - **Config:** `wrangler.jsonc` (`pages_build_output_dir: "./out"`)
-- **Manual deploy:** `npm run deploy` (requires `wrangler login`, or `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`)
-- **CI deploy:** `.github/workflows/deploy.yml` runs typecheck, lint and build on every push / PR, then deploys `main` to Cloudflare Pages when the repository secret `CLOUDFLARE_API_TOKEN` (Cloudflare Pages: Edit) is present. The account ID defaults to `29d58b6703739fdf155b6394bf8ff06c` and can be overridden with the `CLOUDFLARE_ACCOUNT_ID` secret.
+- **Manual deploy:** `npm run deploy` (build + `wrangler pages deploy out --project-name=keymark-keyboard-testing --branch=main`; requires `wrangler login` or `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`)
+- **CI deploy:** `.github/workflows/deploy.yml` runs typecheck, lint and build on every push / PR, then deploys `main` to Cloudflare Pages when the repository secret `CLOUDFLARE_API_TOKEN` (Cloudflare Pages: Edit) is present. The account ID is configured for the workflow and can be overridden with the `CLOUDFLARE_ACCOUNT_ID` secret.
 
 ## Project layout
 
@@ -46,14 +61,14 @@ src/
 │   └── page.tsx
 ├── components/
 │   ├── keyboard-tester.tsx      # client orchestrator + header controls
-│   ├── control-toolbar.tsx      # shadcn Select + ToggleGroups
-│   ├── keyboard-stage.tsx       # stage, chassis, legend, history ticker
+│   ├── control-toolbar.tsx       # shadcn Select + ToggleGroups
+│   ├── keyboard-stage.tsx        # stage, chassis, legend, history ticker
 │   ├── keycap.tsx               # keycap renderer + SVG ISO L-Enter shape
-│   ├── telemetry-deck.tsx       # 3 shadcn Cards: inspector, NKRO/coverage, chatter log
+│   ├── telemetry-deck.tsx        # 3 shadcn Cards: inspector, NKRO/coverage, chatter log
 │   ├── help-dialog.tsx          # shadcn Dialog + Tabs + Kbd guide
 │   └── ui/                      # official shadcn/ui components (Radix base)
 ├── hooks/
-│   └── use-keyboard-test.ts     # global key engine, NKRO, chatter, Web Audio hooks
+│   └── use-keyboard-test.ts      # global key engine, NKRO, chatter, Web Audio hooks
 └── lib/
     ├── layouts.ts               # declarative layout schema + ANSI/ISO/JIS/Mac builders
     ├── audio.ts                 # Web Audio switch synthesizer
